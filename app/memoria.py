@@ -7,11 +7,10 @@
 
 Va en un fichero aparte de recientes.json para no cambiar el formato de ese.
 """
-import json
 import os
 import threading
 
-from .recientes import FICHERO as _RECIENTES, clave
+from .recientes import FICHERO as _RECIENTES, clave, guardar_json, leer_json
 
 FICHERO = os.path.join(os.path.dirname(_RECIENTES), 'memoria.json')
 
@@ -24,21 +23,12 @@ _cerrojo = threading.Lock()
 
 
 def _leer():
-    try:
-        with open(FICHERO, encoding='utf-8') as f:
-            datos = json.load(f)
-        return datos if isinstance(datos, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    datos = leer_json(FICHERO)
+    return datos if isinstance(datos, dict) else {}
 
 
 def _guardar(datos):
-    try:
-        os.makedirs(os.path.dirname(FICHERO), exist_ok=True)
-        with open(FICHERO, 'w', encoding='utf-8') as f:
-            json.dump(datos, f, ensure_ascii=False, indent=1)
-    except OSError:
-        pass  # si no se puede guardar, el programa sigue funcionando sin recordar
+    guardar_json(FICHERO, datos)
 
 
 def letra():

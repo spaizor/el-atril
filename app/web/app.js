@@ -4,7 +4,12 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 // Minúsculas y sin tildes, sin cambiar la longitud del texto (así las posiciones encontradas
 // valen en el original). Los caracteres de dos unidades (emojis) se dejan tal cual.
 const plegar=s=>Array.from(s).map(c=>c.length>1?c:c.normalize('NFD')[0].toLowerCase()[0]).join('');
+const ES_HOJA=/\.(md|markdown|mdown)$/i;   // la misma lista que EXTENSIONES_HOJA en biblioteca.py
 const slug=t=>plegar(t).trim().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s/g,'-');
+// Las tildes de los enlaces llegan codificadas (#instalaci%C3%B3n). Con un % suelto, tal cual.
+const descodificar=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
+// Los id de la interfaz (barra, panel...), apuntados antes de que entre ninguna hoja.
+const ID_INTERFAZ=new Set(Array.from(document.querySelectorAll('[id]'),e=>e.id));
 
 // --- Idioma ----------------------------------------------------------------------------
 // Los textos de los dos idiomas vienen de textos.json (los mete ventana.pagina()). <html>
@@ -30,8 +35,9 @@ function traducir(raiz=document){
 traducir();   // ya, antes de que se pinte la barra
 
 let carpeta=null;            // {nombre, ruta, indice, inicio, truncada} de la carpeta abierta
-let indice=[];               // hojas .md y Excel de la carpeta
+let indice=[];               // hojas y Excel de la carpeta
 let hist=[],pos=-1;          // historial para Atrás / Adelante
+let vista=null;              // entrada del historial que se ve ahora (ver cambiarVista)
 let actual=null;             // ruta de la hoja que se ve ahora
 let marcas=[],mi=-1;         // coincidencias resaltadas en la hoja y la seleccionada
 let enBusqueda=false;        // el panel enseña resultados de "Buscar en todas", no la lista
@@ -39,9 +45,16 @@ let apartados=[];            // índice de la hoja: [{h: título en la hoja, a: 
 let letra=100;               // tamaño de letra de la hoja, en %
 
 function dirDe(r){const i=r.lastIndexOf('/');return i<0?'':r.slice(0,i+1)}
+// Ruta de un enlace dentro de la carpeta: relativa a la hoja o, si empieza por /, a la carpeta
+// (como en GitHub). null si sube por encima de la carpeta.
 function resolver(base,href){
-  const partes=(dirDe(base)+href).split('/'),o=[];
-  for(const p of partes){if(p==='.'||p==='')continue;if(p==='..')o.pop();else o.push(p)}
+  const o=[];
+  for(const p of (href.startsWith('/')?href:dirDe(base)+href).split('/')){
+    if(p==='.'||p==='')continue;
+    if(p!=='..')o.push(p);
+    else if(o.length)o.pop();
+    else return null;
+  }
   return o.join('/');
 }
 
@@ -111,12 +124,12 @@ async function abrirCarpeta(){
 }
 function cargar(r){
   carpeta=r;indice=r.indice;hist=[];pos=-1;actual=null;
-  firmaHoja={ruta:null,valor:null};firmaCarpeta=null;
+  firmaHoja={ruta:null,valor:null};firmaCarpeta=null;faltan=0;
   $('q').value='';marcas=[];mi=-1;$('cuenta').textContent='';
   pintarLado();activarBarra(true);
   if(r.inicio){
     // Si ya se había leído la carpeta, inicio es la última hoja y scroll por dónde se iba.
-    ir(r.inicio).then(()=>{if(r.scroll){const d=$('doc');d.scrollTop=r.scroll*(d.scrollHeight-d.clientHeight)}});
+    ir(r.inicio).then(()=>{if(r.scroll)colocar(()=>r.scroll*tope())});
     return;
   }
   pintarSinHojas();
@@ -192,6 +205,22 @@ async function ir(ruta,ancla,guardar=true,buscar){
   if(guardar){hist=hist.slice(0,pos+1);hist.push({ruta,ancla,buscar});pos=hist.length-1}
   mostrar(ruta,html,ancla,buscar);
 }
+// --- Por dónde se iba. La altura va de 0 (arriba) a 1 (abajo), así vale aunque cambie el tamaño
+// de la letra o de la ventana.
+const tope=()=>$('doc').scrollHeight-$('doc').clientHeight;
+const altura=()=>tope()>0?$('doc').scrollTop/tope():0;
+// Pasa a la entrada actual del historial, apuntando antes por dónde iba la que se deja de ver.
+// Se llama justo antes de cambiar el contenido.
+function cambiarVista(){if(vista)vista.altura=altura();vista=hist[pos]}
+// Mueve la hoja recién puesta a donde diga y(). Las imágenes tardan un instante en ocupar su
+// sitio y alargan la hoja: si las hay, se repite cuando están todas.
+async function colocar(y){
+  $('doc').scrollTop=y();
+  const imgs=Array.from($('md').querySelectorAll('img')).filter(i=>!i.complete);
+  if(!imgs.length)return;
+  await Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r})));
+  if(imgs[0].isConnected)$('doc').scrollTop=y();   // si no, ya se ve otra hoja
+}
 // Mete el HTML de una hoja en la página. Las hojas pueden llevar HTML suelto, así que antes se
 // le quita lo que podría ejecutar algo, cargar de fuera o sacar la ventana de la página
 // (scripts, marcos, formularios, <meta> de redirección, atributos on...). Se hace en un
@@ -206,27 +235,41 @@ function ponerHoja(html){
     for(const a of Array.from(e.attributes)){
       const n=a.name.toLowerCase();
       if(n.startsWith('on')||n==='srcset'||n==='formaction'||(svgA&&n.endsWith('href')))e.removeAttribute(a.name);
+      // Un id igual que uno de la interfaz heredaría su estilo: se guarda aparte para salto().
+      if(n==='id'&&ID_INTERFAZ.has(a.value)){e.dataset.id=a.value;e.removeAttribute('id')}
     }
   });
   $('md').replaceChildren(tpl.content);
+  ponerAnclas();
+}
+// Pone a cada título su ancla, como GitHub: el texto sin signos y con guiones, y si se repite,
+// acabado en -1, -2... Va en data-ancla y no en id porque un "## Versión" o un "## Lado" se
+// llamarían igual que el botón o el panel de la interfaz.
+function ponerAnclas(){
+  const veces=new Map();
+  $('md').querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{
+    const s=slug(h.textContent);let a=s;
+    while(veces.has(a)){veces.set(s,veces.get(s)+1);a=s+'-'+veces.get(s)}
+    veces.set(a,0);h.dataset.ancla=a;
+  });
 }
 function mostrar(ruta,html,ancla,buscar){
-  actual=ruta;ponerHoja(html);$('titulo').textContent=ruta;
+  cambiarVista();actual=ruta;ponerHoja(html);$('titulo').textContent=ruta;
   traducir($('md'));   // avisos que manda Python (imágenes que no se cargan, errores)
-  document.querySelectorAll('#md h1,#md h2,#md h3,#md h4,#md h5,#md h6').forEach(h=>{h.id=slug(h.textContent)});
   const externos=[];   // enlaces a otros ficheros (PDF, imágenes...): se pregunta a Python si se pueden abrir
   document.querySelectorAll('#md a[href]').forEach(a=>{
     const h=a.getAttribute('href');
     if(/^(https?|mailto):/i.test(h)){a.target='_blank';a.className='externo';a.title=h;return}
-    if(h.startsWith('#')){a.onclick=e=>{e.preventDefault();salto(h.slice(1))};return}
+    if(h.startsWith('#')){a.onclick=e=>{e.preventDefault();salto(descodificar(h.slice(1)))};return}
     a.onclick=e=>e.preventDefault();
     // Otros esquemas (file:, C:/...) no: solo rutas relativas dentro de la carpeta.
     if(/^[a-z][a-z0-9+.-]*:/i.test(h)){muerto(a,t('enlace.esquema'));return}
     const m=h.match(/^([^#]*)(#(.*))?$/);
     let dest='',ancla=null;
     try{dest=m[1]&&resolver(ruta,decodeURIComponent(m[1]));ancla=m[3]?decodeURIComponent(m[3]):null}catch(e){dest=''}
+    if(dest===null){muerto(a,t('enlace.esquema'));return}   // se sale de la carpeta
     if(!dest){muerto(a,t('enlace.no'));return}
-    if(dest.toLowerCase().endsWith('.md')){
+    if(ES_HOJA.test(dest)){
       if(indice.some(x=>x.ruta===dest&&x.tipo==='md'))a.onclick=e=>{e.preventDefault();ir(dest,ancla)};
       else muerto(a,t('enlace.hojaFalta'));
       return;
@@ -262,16 +305,25 @@ async function comprobarEnlaces(ruta,lista){
     }else muerto(a,t(st==='bloqueado'?'enlace.bloqueado':'enlace.falta'));
   }
 }
+// Va a un apartado de la hoja: primero los id que traiga la hoja en su HTML, luego los títulos,
+// y si no hay ninguno igual, el primero que empiece así. Solo mira dentro de la hoja.
 function salto(id){
-  let e=document.getElementById(id);
-  if(!e){const s=slug(id);e=document.getElementById(s)||Array.from(document.querySelectorAll('#md [id]')).find(x=>x.id.startsWith(s))}
+  const xs=Array.from($('md').querySelectorAll('[data-ancla],[id],[data-id]')),s=slug(id);
+  const e=xs.find(x=>x.id===id||x.dataset.id===id)||xs.find(x=>x.dataset.ancla===s||x.id===s)
+    ||xs.find(x=>(x.dataset.ancla||x.id).startsWith(s));
   if(e)e.scrollIntoView({block:'start'});
 }
-function volverA(p){
+// Atrás / Adelante: vuelve a una entrada del historial, por donde se iba al dejarla.
+async function volverA(p){
   pos=p;const h=hist[pos];
-  if(h.readme){mostrarReadme(h.idioma);return}
-  if(h.portada){actual=null;if(carpeta)pintarSinHojas();else pintarBienvenida();$('titulo').textContent=carpeta?carpeta.ruta:'';flechas();return}
-  pywebview.api.leer(h.ruta).then(x=>mostrar(h.ruta,x,h.ancla,h.buscar));
+  if(h.portada){cambiarVista();actual=null;if(carpeta)pintarSinHojas();else pintarBienvenida();$('titulo').textContent=carpeta?carpeta.ruta:'';flechas();return}
+  if(h.readme)await mostrarReadme(h.idioma);
+  else{
+    const html=await pywebview.api.leer(h.ruta);
+    if(hist[pos]===h)mostrar(h.ruta,html,h.ancla,h.buscar);
+  }
+  // Si mientras se leía se ha ido a otra (dos Atrás seguidos), ya se encarga la otra.
+  if(vista===h&&h.altura!==undefined)colocar(()=>h.altura*tope());
 }
 
 // --- README de El Atril (al pulsar la versión) -----------------------------------------
@@ -286,16 +338,16 @@ async function verReadme(){
   await mostrarReadme(idioma);
 }
 async function mostrarReadme(idioma){
-  const r=await pywebview.api.readme(idioma);
-  actual=null;ponerHoja(r.html);traducir($('md'));$('titulo').textContent=r.nombre;
-  document.querySelectorAll('#md h1,#md h2,#md h3,#md h4,#md h5,#md h6').forEach(h=>{h.id=slug(h.textContent)});
+  const h=hist[pos],r=await pywebview.api.readme(idioma);
+  if(hist[pos]!==h)return;   // mientras tanto se ha ido a otra hoja
+  cambiarVista();actual=null;ponerHoja(r.html);traducir($('md'));$('titulo').textContent=r.nombre;
   document.querySelectorAll('#md a[href]').forEach(a=>{
     const h=a.getAttribute('href');
     if(/^(https?|mailto):/i.test(h)){a.target='_blank';a.className='externo';a.title=h;return}
-    if(h.startsWith('#')){a.onclick=e=>{e.preventDefault();salto(h.slice(1))};return}
+    if(h.startsWith('#')){a.onclick=e=>{e.preventDefault();salto(descodificar(h.slice(1)))};return}
     a.onclick=e=>e.preventDefault();
     const m=h.match(/^README(\.en)?\.md(#(.*))?$/i);   // "English version" / "Versión en español" (con o sin #apartado)
-    if(m){const i=m[1]?'en':'es';a.onclick=async e=>{e.preventDefault();hist[pos].idioma=i;await mostrarReadme(i);if(m[3])salto(decodeURIComponent(m[3]))};return}
+    if(m){const i=m[1]?'en':'es';a.onclick=async e=>{e.preventDefault();hist[pos].idioma=i;await mostrarReadme(i);if(m[3])salto(descodificar(m[3]))};return}
     muerto(a,t('enlace.no'));
   });
   document.querySelectorAll('#lado a.act').forEach(a=>a.classList.remove('act'));
@@ -315,10 +367,10 @@ async function recargar(){
 // Vuelve a leer la hoja abierta sin moverse de donde se estaba leyendo.
 async function refrescarHoja(){
   const ruta=actual,html=await pywebview.api.leer(ruta);
-  if(ruta!==actual)return;
+  if(ruta!==actual||vista!==hist[pos])return;   // ya se ha ido, o se está yendo, a otra
   const st=$('doc').scrollTop;
   mostrar(ruta,html,null,$('q').value.trim()||null);
-  $('doc').scrollTop=st;
+  colocar(()=>st);
 }
 // Vuelve a leer la lista de hojas. Si el panel está enseñando resultados de "Buscar en
 // todas", no se toca (salvo con F5), para no quitárselos al usuario.
@@ -333,16 +385,21 @@ async function refrescarIndice(forzar){
 // --- Vigilancia: recargar sola la hoja y la lista cuando cambian en disco ---------------
 // Cada segundo se pregunta a Python la fecha y tamaño de la hoja abierta (no la lee: es
 // casi gratis), y cada 3 segundos una huella de la carpeta (fechas de todas las hojas, sin
-// leerlas). Solo si algo ha cambiado se vuelve a leer. Con la ventana oculta no se mira.
+// leerlas), o cada 30 si la carpeta es tan grande que recorrerla cuesta. Solo si algo ha
+// cambiado se vuelve a leer. Con la ventana oculta no se mira.
 
-let firmaHoja={ruta:null,valor:null},firmaCarpeta=null,tic=0,vigilando=false;
+const CADA=3,CADA_LENTA=30;
+let firmaHoja={ruta:null,valor:null},firmaCarpeta=null,vigilando=false;
+let faltan=0;                // vueltas (segundos) que faltan para volver a mirar la carpeta
 async function vigilar(){
   if(vigilando||!carpeta||document.hidden)return;
   vigilando=true;
   try{
-    const c=carpeta,hoja=actual,conCarpeta=tic++%3===0;
+    const c=carpeta,hoja=actual,conCarpeta=faltan<=0;
+    faltan=conCarpeta?CADA-1:faltan-1;
     const r=await pywebview.api.vigilar(hoja,conCarpeta);
     if(c!==carpeta)return;   // mientras tanto se ha cambiado de carpeta
+    if(r.lenta)faltan=CADA_LENTA-1;
     if(conCarpeta&&r.carpeta){
       if(firmaCarpeta&&r.carpeta!==firmaCarpeta)await refrescarIndice();
       firmaCarpeta=r.carpeta;
@@ -366,8 +423,7 @@ let tPos=null;
 function guardarPos(){
   clearTimeout(tPos);tPos=null;
   if(!carpeta||!actual)return Promise.resolve();
-  const d=$('doc'),max=d.scrollHeight-d.clientHeight;
-  return pywebview.api.recordar(carpeta.ruta,actual,max>0?d.scrollTop/max:0);
+  return pywebview.api.recordar(carpeta.ruta,actual,altura());
 }
 function guardarLuego(){clearTimeout(tPos);tPos=setTimeout(guardarPos,600)}
 

@@ -28,7 +28,8 @@ enseñar el aviso azul de SmartScreen: pulsa *Más información* → *Ejecutar d
 
 ### Leer
 
-- **Abre cualquier carpeta** con el botón *Abrir* (o Ctrl+O). Recorre también las subcarpetas.
+- **Abre cualquier carpeta** con el botón *Abrir* (o Ctrl+O). Recorre también las subcarpetas. Las
+  hojas pueden acabar en `.md`, `.markdown` o `.mdown`.
 - **Arranca en la portada**: si hay un `README.md`, `LEEME.md` o `index.md` en la raíz, empieza
   por ahí.
 - **Sigues donde lo dejaste**: al volver a una carpeta, abre la última hoja que leíste y a la
@@ -37,13 +38,14 @@ enseñar el aviso azul de SmartScreen: pulsa *Más información* → *Ejecutar d
   actualiza en un segundo sin moverte de donde estabas. Las hojas nuevas, renombradas o borradas
   también aparecen o desaparecen solas del panel. Solo mira las fechas de los ficheros (no vuelve
   a leer nada hasta que algo cambia), así que no carga el ordenador.
-- **Tablas, listas de tareas, tachado y bloques de código**, además del Markdown normal.
+- **Tablas, listas de tareas, tachado y bloques de código**, además del Markdown normal. La
+  cabecera YAML de algunas hojas (Obsidian, Jekyll...) sale aparte, como un bloque pequeño.
 - **Colores en el código**: los bloques que dicen su lenguaje (` ```python `, ` ```powershell `,
   ` ```json `...) salen coloreados, en los dos temas. Los bloques sin lenguaje salen sin colores.
 - **Imágenes**: se ven las imágenes de la carpeta que salen en las hojas (`![texto](foto.png)` o
-  `<img src="foto.png">`), con la ruta relativa a la hoja, como los enlaces. Las de internet no
-  se cargan: sale un recuadro con su texto, igual que si la imagen no está o es demasiado grande
-  (más de 15 MB).
+  `<img src="foto.png">`), con la ruta relativa a la hoja (o a la carpeta que has abierto,
+  si empieza por `/`), como los enlaces. Las de internet no se cargan: sale un recuadro con su
+  texto, igual que si la imagen no está o es demasiado grande (más de 15 MB).
 
 ![El Atril en tema oscuro, con código coloreado y el índice de la hoja en el panel](capturas/oscuro-es.png)
 
@@ -58,9 +60,11 @@ enseñar el aviso azul de SmartScreen: pulsa *Más información* → *Ejecutar d
   navegador.
 - **Enlaces a otros ficheros** de la carpeta (PDF, imágenes, documentos...): se abren con su
   programa de Windows, y los enlaces a una carpeta, en el Explorador. Llevan una flechita ↗. Por
-  seguridad, los programas y scripts (`.exe`, `.bat`, `.ps1`, `.py`...) no se abren nunca y salen
-  en gris.
-- **Atrás y adelante** como en un navegador (Alt+← y Alt+→).
+  seguridad, solo se abren tipos de documento conocidos (PDF, Office, texto, imágenes, vídeo,
+  zip...); los programas y scripts (`.exe`, `.bat`, `.ps1`, `.py`...) no se abren nunca. Lo que no
+  se abre sale en gris.
+- **Atrás y adelante** como en un navegador (Alt+← y Alt+→): cada hoja vuelve a salir por donde la
+  ibas leyendo.
 - **Carpetas recientes**: al arrancar, el panel lateral muestra las últimas carpetas que has
   abierto para volver a ellas con un clic (la × las quita de la lista). El botón *Cerrar* (o
   Ctrl+W) cierra la carpeta abierta y vuelve a esa lista.
@@ -147,7 +151,9 @@ Abrir un documento no puede ejecutar nada:
 
 - No entra en carpetas ocultas (las que empiezan por `.`) ni en `node_modules`, `__pycache__`,
   `venv` o `site-packages`, que suelen estar llenas de documentación ajena.
-- En carpetas muy grandes muestra como mucho las primeras 2000 hojas, para no quedarse colgado.
+- En carpetas muy grandes no lo recorre todo, para no quedarse colgado: como mucho 20 000
+  subcarpetas y 2000 hojas, y avisa en el panel. En ellas, las hojas nuevas o borradas pueden
+  tardar medio minuto en reflejarse.
 - Solo se ha probado en Windows 11.
 
 ## Ejecutarlo desde el código
@@ -203,6 +209,7 @@ código se colorean con [Pygments](https://pygments.org/).
 - **0.8** (13-11-2026): las imagenes de las hojas se ven dentro de la pagina (las de la carpeta, hasta 15 MB cada una); las de internet no se cargan y, como las que faltan o son demasiado grandes, salen como un recuadro con su texto. El tema sigue de serie al de Windows y cambia solo si se cambia en Windows; la bombilla pasa a claro, a oscuro o vuelve a seguir a Windows. Al arrancar se puede pasar un .md (o arrastrarlo encima del .exe, o usar Abrir con) y se abre su carpeta en esa hoja.
 - **0.9** (13-11-2026): icono propio, un atril azul con una hoja de Markdown, en la ventana, la barra de tareas y el .exe. Lanzado como script ya no se agrupa con python.exe en la barra de tareas.
 - **1.0** (14-11-2026): interfaz en espanol y en ingles. De serie sale en el idioma de Windows (en espanol si Windows esta en espanol, catalan, gallego o euskera; si no, en ingles) y el boton ES / EN cambia de idioma o vuelve a seguir a Windows; se guarda en memoria.json. La version sale siempre arriba a la derecha y al pulsarla se abre el README dentro del programa, en el idioma de la ventana (Atras vuelve a donde se estaba). Los README van dentro del .exe, con su icono y sus capturas. Mas seguridad: al HTML de las hojas se le quita lo que podria ejecutar algo o cargar de fuera (scripts, marcos, formularios...) y la pagina no puede conectarse a internet. Carpeta de ejemplo en el repositorio, en espanol y en ingles. README nuevos con capturas.
+- **1.1** (25-12-2026): mas seguridad en los enlaces: solo se abren tipos de documento conocidos (PDF, Office, texto, imagenes, video, zip...) y el resto, incluidos los ficheros sin extension, sale en gris. Atras y adelante vuelven a cada hoja por donde se iba leyendo. Los enlaces a apartados funcionan con tildes, con titulos repetidos y con titulos que se llaman como un boton del programa. Se leen tambien las hojas .markdown y .mdown, y las que no estan en UTF-8 salen con sus tildes. La cabecera YAML de Obsidian o Jekyll sale aparte, como un bloque pequeno. Las rutas que empiezan por / parten de la carpeta abierta y las que se salen de ella salen en gris. Las carpetas enormes ya no se recorren enteras cada pocos segundos y buscar en todas las hojas es mas rapido. Con varias ventanas abiertas ya no se pierden el tema, la letra ni la ultima hoja de cada carpeta. La recarga automatica no pierde el sitio en las hojas con imagenes y el titulo del panel ya no sale de un bloque de codigo.
 
 ## Licencia
 

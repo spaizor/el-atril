@@ -2,11 +2,12 @@
 import json
 import os
 import secrets
+import time
 
 import webview
 
 from . import APP_VERSION, memoria, recientes
-from .biblioteca import Biblioteca
+from .biblioteca import EXTENSIONES_HOJA, Biblioteca
 
 NOMBRE_APP = 'El Atril'
 
@@ -29,6 +30,9 @@ ICONO = os.path.join(CARPETA_WEB, 'icono.ico')
 # Identificador propio para la barra de tareas: sin el, lanzado como script, Windows agrupa
 # la ventana con python.exe y ensena su icono.
 ID_BARRA_TAREAS = 'spaizor.ElAtril'
+
+# Segundos a partir de los que recorrer la carpeta se considera lento (ver Api.vigilar).
+CARPETA_LENTA = 0.2
 
 
 def _identificar_en_barra_de_tareas():
@@ -76,7 +80,7 @@ class Api:
         self._hoja_pedida = None   # hoja .md pasada al arrancar; se usa una sola vez
         if ruta and os.path.isdir(ruta):
             self._usar(ruta)
-        elif ruta and os.path.isfile(ruta) and ruta.lower().endswith('.md'):
+        elif ruta and os.path.isfile(ruta) and ruta.lower().endswith(EXTENSIONES_HOJA):
             ruta = os.path.abspath(ruta)
             self._usar(os.path.dirname(ruta))
             self._hoja_pedida = os.path.basename(ruta)   # despues: _usar() ya llama a _estado()
@@ -167,12 +171,16 @@ class Api:
 
     def vigilar(self, hoja, con_carpeta):
         """Firmas para saber si algo ha cambiado en disco: la de la hoja abierta (siempre) y
-        la de la carpeta (solo si se pide, porque cuesta algo mas)."""
+        la de la carpeta (solo si se pide, porque cuesta algo mas). 'lenta' avisa de que
+        recorrer la carpeta ha costado mucho, para que la pagina la mire menos a menudo."""
         b = self._biblio
         if not b:
             return {}
+        t = time.perf_counter()
+        carpeta = b.firma_carpeta() if con_carpeta else None
+        lenta = time.perf_counter() - t > CARPETA_LENTA
         return {'hoja': b.firma_hoja(hoja) if isinstance(hoja, str) else None,
-                'carpeta': b.firma_carpeta() if con_carpeta else None}
+                'carpeta': carpeta, 'lenta': lenta}
 
     def enlaces(self, rutas):
         """Estado de varios enlaces de una hoja: {ruta: 'fichero'|'carpeta'|'bloqueado'|'falta'}."""

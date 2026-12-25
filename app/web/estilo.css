@@ -99,6 +99,8 @@ margin-left:-1px}
 #md code{background:var(--panel2);padding:.1em .35em;border-radius:4px;font:.87em Consolas,monospace;color:var(--codigo)}
 #md pre{font-family:Consolas,monospace;background:var(--panel);border:1px solid var(--borde);border-radius:8px;padding:12px 14px;overflow-x:auto}
 #md pre code{background:none;padding:0;color:var(--texto)}
+/* Cabecera YAML de la hoja (Obsidian, Jekyll...): pequena y, si es larga, con su propio scroll */
+#md .cabecera pre{margin:0 0 1.2em;padding:8px 12px;font-size:.85em;line-height:1.45;max-height:12em;overflow:auto}
 /* Colores del codigo (bloques con lenguaje, ```python). Las clases son las de Pygments:
    k = palabra clave, s = texto, c = comentario, m = numero, n = nombre, g = diff... */
 .coloreado .k,.coloreado .kd,.coloreado .kn,.coloreado .kp,.coloreado .kr,.coloreado .ow{color:var(--sx-clave)}

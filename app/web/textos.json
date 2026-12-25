@@ -20,7 +20,7 @@
   "bienvenida.atajo": "También con Ctrl+O",
   "version": "Versión {v}",
   "version.title": "Ver el README de El Atril (ayuda y novedades)",
-  "sinhojas.texto": "En esta carpeta no hay ninguna hoja <code>.md</code>.",
+  "sinhojas.texto": "En esta carpeta no hay ninguna hoja de Markdown (<code>.md</code>).",
   "sinhojas.boton": "📂 Abrir otra carpeta…",
 
   "recientes.titulo": "Carpetas recientes",
@@ -29,8 +29,8 @@
   "recientes.falta.title": "Esta carpeta ya no existe (o está en una unidad que no está conectada)",
   "recientes.quitar": "Quitar de la lista",
 
-  "lado.truncada": "Carpeta muy grande: solo se muestran las primeras {n} hojas.",
-  "lado.vacio": "No hay hojas .md en esta carpeta.",
+  "lado.truncada": "Carpeta muy grande: no se recorre entera. Hojas encontradas: {n}.",
+  "lado.vacio": "No hay hojas de Markdown en esta carpeta.",
   "lado.excel": "se abre en Excel",
   "grupo.excel": "Excel (se abren aparte)",
 
@@ -39,7 +39,7 @@
   "enlace.hojaFalta": "Esta hoja no está en el panel (no existe o está en una carpeta que no se recorre)",
   "enlace.excel": "Se abre en Excel",
   "enlace.comprobando": "Comprobando…",
-  "enlace.bloqueado": "Por seguridad, El Atril no abre programas ni scripts",
+  "enlace.bloqueado": "Por seguridad, El Atril no abre este tipo de fichero",
   "enlace.falta": "No se encuentra este fichero en la carpeta",
   "enlace.carpeta": "Se abre en el Explorador de Windows",
   "enlace.fichero": "Se abre con su programa de Windows",
@@ -96,7 +96,7 @@
   "bienvenida.atajo": "Also with Ctrl+O",
   "version": "Version {v}",
   "version.title": "Show the El Atril README (help and what's new)",
-  "sinhojas.texto": "There are no <code>.md</code> pages in this folder.",
+  "sinhojas.texto": "There are no Markdown pages (<code>.md</code>) in this folder.",
   "sinhojas.boton": "📂 Open another folder…",
 
   "recientes.titulo": "Recent folders",
@@ -105,8 +105,8 @@
   "recientes.falta.title": "This folder no longer exists (or is on a drive that is not connected)",
   "recientes.quitar": "Remove from the list",
 
-  "lado.truncada": "Very large folder: only the first {n} pages are shown.",
-  "lado.vacio": "There are no .md pages in this folder.",
+  "lado.truncada": "Very large folder: not scanned in full. Pages found: {n}.",
+  "lado.vacio": "There are no Markdown pages in this folder.",
   "lado.excel": "opens in Excel",
   "grupo.excel": "Excel (open separately)",
 
@@ -115,7 +115,7 @@
   "enlace.hojaFalta": "This page is not in the panel (it doesn't exist or is in a folder that is not scanned)",
   "enlace.excel": "Opens in Excel",
   "enlace.comprobando": "Checking…",
-  "enlace.bloqueado": "For safety, El Atril never opens programs or scripts",
+  "enlace.bloqueado": "For safety, El Atril doesn't open this type of file",
   "enlace.falta": "This file is not in the folder",
   "enlace.carpeta": "Opens in Windows Explorer",
   "enlace.fichero": "Opens with its Windows program",

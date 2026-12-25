@@ -28,7 +28,8 @@ show the blue SmartScreen warning: click *More info* → *Run anyway*.
 
 ### Reading
 
-- **Open any folder** with the *Open* button or Ctrl+O. Subfolders are included.
+- **Open any folder** with the *Open* button or Ctrl+O. Subfolders are included. Pages can end in
+  `.md`, `.markdown` or `.mdown`.
 - **Starts on the front page**: if there is a `README.md`, `LEEME.md` or `index.md` at the root,
   it opens that one first.
 - **Picks up where you left off**: when you go back to a folder, it opens the last page you read,
@@ -37,13 +38,15 @@ show the blue SmartScreen warning: click *More info* → *Run anyway*.
   within a second without losing your place. New, renamed or deleted pages show up in the
   panel on their own too. It only checks file dates (it does not re-read anything until a file
   changes), so it does not slow the computer down.
-- **Tables, task lists, strikethrough and code blocks**, on top of regular Markdown.
+- **Tables, task lists, strikethrough and code blocks**, on top of regular Markdown. The YAML
+  header some pages have (Obsidian, Jekyll...) is shown separately, as a small block.
 - **Syntax highlighting**: code blocks that name their language (` ```python `, ` ```powershell `,
   ` ```json `...) are coloured, in both themes. Blocks without a language stay plain.
 - **Images**: images from the folder used in your pages (`![text](photo.png)` or
-  `<img src="photo.png">`) are shown, with paths relative to the page, like links. Images from
-  the internet are not loaded: a small box with their text is shown instead, the same as when an
-  image is missing or too large (over 15 MB).
+  `<img src="photo.png">`) are shown, with paths relative to the page (or to the folder you
+  opened, if they start with `/`), like links. Images from the internet are not loaded: a small
+  box with their text is shown instead, the same as when an image is missing or too large (over
+  15 MB).
 
 ![El Atril in the dark theme, with highlighted code and the page outline in the panel](capturas/oscuro-en.png)
 
@@ -57,9 +60,11 @@ show the blue SmartScreen warning: click *More info* → *Run anyway*.
   including links to a section (`page.md#section`). Web links open in your browser.
 - **Links to other files** in the folder (PDF, images, documents...) open with their Windows
   program, and links to a folder open in File Explorer. They are marked with a small ↗. For
-  safety, programs and scripts (`.exe`, `.bat`, `.ps1`, `.py`...) are never opened and appear
+  safety, only known document types open (PDF, Office, text, images, video, zip...); programs and
+  scripts (`.exe`, `.bat`, `.ps1`, `.py`...) are never opened. Whatever doesn't open appears
   greyed out.
-- **Back and forward** like a browser (Alt+← and Alt+→).
+- **Back and forward** like a browser (Alt+← and Alt+→): each page comes back where you were
+  reading it.
 - **Recent folders**: on startup, the side panel lists the last folders you opened so you can
   go back to them with one click (the × removes them from the list). The *Close* button or
   Ctrl+W closes the open folder and goes back to that list.
@@ -146,7 +151,9 @@ Opening a document cannot run anything:
 
 - It skips hidden folders (starting with `.`) and `node_modules`, `__pycache__`, `venv` and
   `site-packages`, which are usually full of third-party docs.
-- In very large folders it lists at most the first 2000 pages, so it does not hang.
+- In very large folders it does not scan everything, so it does not hang: at most 20,000
+  subfolders and 2000 pages, with a notice in the panel. There, new or deleted pages can take
+  half a minute to show up.
 - Only tested on Windows 11.
 
 ## Running from source

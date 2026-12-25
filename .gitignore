@@ -14,5 +14,8 @@ dist/
 CLAUDE.md
 .claude/
 
+# Notas de revision (locales, no se publican)
+revisor.md
+
 # Script local para generar app/web/icono.ico desde los SVG (no se publica)
 icono/hacer_icono.py
