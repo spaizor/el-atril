@@ -20,7 +20,7 @@ shows the changes as soon as you save.
 
 ## Download
 
-Get `El Atril.exe` from the [latest release](https://github.com/spaizor/el-atril/releases/latest)
+Get `El.Atril.exe` from the [latest release](https://github.com/spaizor/el-atril/releases/latest)
 and run it: there is nothing to install. The `.exe` is not signed, so the first time Windows may
 show the blue SmartScreen warning: click *More info* → *Run anyway*.
 
@@ -103,14 +103,14 @@ When it opens, click **Open folder…** and choose the folder with your document
 
 You can also **drag a folder or a `.md` file onto the `.exe`**: a folder opens straight away,
 and a `.md` file opens its folder right on that page. To open `.md` files with a double click:
-right-click a `.md` file → *Open with* → *Choose another app* → find `El Atril.exe` and tick
+right-click a `.md` file → *Open with* → *Choose another app* → find `El.Atril.exe` and tick
 *Always use this app*.
 
 The same works from the command line:
 
 ```powershell
-& "El Atril.exe" "C:\path\to\my docs"
-& "El Atril.exe" "C:\path\to\my docs\guide.md"
+.\El.Atril.exe "C:\path\to\my docs"
+.\El.Atril.exe "C:\path\to\my docs\guide.md"
 ```
 
 ### Keyboard shortcuts

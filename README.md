@@ -20,7 +20,7 @@ de siempre: El Atril enseña los cambios en cuanto guardas.
 
 ## Descarga
 
-Baja `El Atril.exe` de la [última versión publicada](https://github.com/spaizor/el-atril/releases/latest)
+Baja `El.Atril.exe` de la [última versión publicada](https://github.com/spaizor/el-atril/releases/latest)
 y ábrelo: no hay nada que instalar. Como el `.exe` no está firmado, la primera vez Windows puede
 enseñar el aviso azul de SmartScreen: pulsa *Más información* → *Ejecutar de todas formas*.
 
@@ -104,13 +104,13 @@ Al abrirlo, pulsa **Abrir carpeta…** y elige la carpeta con tus documentos.
 También puedes **arrastrar una carpeta o un `.md` encima del `.exe`**: con una carpeta se abre
 directamente, y con un `.md` se abre su carpeta en esa hoja. Para abrir los `.md` con doble
 clic: botón derecho sobre un `.md` → *Abrir con* → *Elegir otra aplicación* → busca
-`El Atril.exe` y marca *Usar siempre esta aplicación*.
+`El.Atril.exe` y marca *Usar siempre esta aplicación*.
 
 Desde la línea de comandos vale lo mismo:
 
 ```powershell
-& "El Atril.exe" "C:\ruta\a\mis documentos"
-& "El Atril.exe" "C:\ruta\a\mis documentos\guia.md"
+.\El.Atril.exe "C:\ruta\a\mis documentos"
+.\El.Atril.exe "C:\ruta\a\mis documentos\guia.md"
 ```
 
 ### Atajos de teclado
